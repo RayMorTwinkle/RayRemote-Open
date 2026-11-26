@@ -1,0 +1,78 @@
+revision=0124b3cc76214c50515178ce57a5faf46a987794 fixture_ref=1f18e4a6898745f8fe54b9c89993c4854fb9e7b6
+go version go1.25.0 darwin/arm64
+platform=Darwin arm64 GOMAXPROCS=2 GOPROXY=off
+go test -v -count=1 -run ^TestFingerprintedAssetTransfer$ ./cmd/server
+=== RUN   TestFingerprintedAssetTransfer
+=== RUN   TestFingerprintedAssetTransfer/full
+    static_transfer_test.go:74: body transfer bypassed underlying ReaderFrom: calls=0, want 1
+=== RUN   TestFingerprintedAssetTransfer/range
+    static_transfer_test.go:74: body transfer bypassed underlying ReaderFrom: calls=0, want 1
+=== RUN   TestFingerprintedAssetTransfer/head
+=== RUN   TestFingerprintedAssetTransfer/missing
+=== RUN   TestFingerprintedAssetTransfer/bad_range
+--- FAIL: TestFingerprintedAssetTransfer (0.01s)
+    --- FAIL: TestFingerprintedAssetTransfer/full (0.01s)
+    --- FAIL: TestFingerprintedAssetTransfer/range (0.00s)
+    --- PASS: TestFingerprintedAssetTransfer/head (0.00s)
+    --- PASS: TestFingerprintedAssetTransfer/missing (0.00s)
+    --- PASS: TestFingerprintedAssetTransfer/bad_range (0.00s)
+FAIL
+FAIL	rayremote/cmd/server	0.403s
+FAIL
+exit=1
+go test -v -count=1 -run ^TestLegacyNamedAgentSharesBrowserRoom$ ./cmd/server
+=== RUN   TestLegacyNamedAgentSharesBrowserRoom
+=== RUN   TestLegacyNamedAgentSharesBrowserRoom/demo
+2026/11/26 17:24:01 ws: agent connected (device "local-dev")
+2026/11/26 17:24:01 ws: viewer connected (device "")
+    legacy_room_test.go:88: named agent appears offline to legacy browser: map[online:false role:agent type:peer]
+2026/11/26 17:24:01 ws: agent disconnected (device "local-dev"): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:24:01 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+=== RUN   TestLegacyNamedAgentSharesBrowserRoom/shared-token
+2026/11/26 17:24:02 ws: agent connected (device "local-dev")
+2026/11/26 17:24:02 ws: viewer connected (device "")
+    legacy_room_test.go:88: named agent appears offline to legacy browser: map[online:false role:agent type:peer]
+2026/11/26 17:24:02 ws: agent disconnected (device "local-dev"): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:24:02 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+--- FAIL: TestLegacyNamedAgentSharesBrowserRoom (0.00s)
+    --- FAIL: TestLegacyNamedAgentSharesBrowserRoom/demo (0.00s)
+    --- FAIL: TestLegacyNamedAgentSharesBrowserRoom/shared-token (0.00s)
+FAIL
+FAIL	rayremote/cmd/server	0.332s
+FAIL
+exit=1
+go test -v -count=1 -run ^TestStorePairing$ ./cmd/server
+=== RUN   TestStorePairing
+2026/11/26 17:24:02 accounts: 1 users, 1 devices
+--- PASS: TestStorePairing (0.01s)
+PASS
+ok  	rayremote/cmd/server	0.308s
+exit=0
+go test -count=1 -v -run recovery-fixtures ./cmd/agent
+=== RUN   TestSlowHandshakeRetryPreservesDataChannel
+--- PASS: TestSlowHandshakeRetryPreservesDataChannel (0.14s)
+=== RUN   TestLostInitialOfferRetryDoesNotWaitForAnswer
+--- PASS: TestLostInitialOfferRetryDoesNotWaitForAnswer (0.00s)
+=== RUN   TestRecoveryRetryRechecksChannelAndSession
+--- PASS: TestRecoveryRetryRechecksChannelAndSession (0.00s)
+=== RUN   TestSlowHandshakeFilesRetryPreservesDataChannel
+--- PASS: TestSlowHandshakeFilesRetryPreservesDataChannel (0.00s)
+=== RUN   TestConnectedTransportStillRebuildsDeadChannel
+2026/11/26 17:24:12 term: data channel closed
+--- PASS: TestConnectedTransportStillRebuildsDeadChannel (0.02s)
+PASS
+ok  	rayremote/cmd/agent	2.988s
+go test -run ^$ -bench ^BenchmarkFingerprintedAsset$ -benchmem -cpu 1 -benchtime 300ms -count 7 ./cmd/server
+goos: darwin
+goarch: arm64
+pkg: rayremote/cmd/server
+cpu: Apple M1 Max
+BenchmarkFingerprintedAsset 	    1532	    224976 ns/op	3495.63 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+BenchmarkFingerprintedAsset 	    3210	    235340 ns/op	3341.68 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+BenchmarkFingerprintedAsset 	    1989	    184687 ns/op	4258.19 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+BenchmarkFingerprintedAsset 	    1856	    230074 ns/op	3418.17 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+BenchmarkFingerprintedAsset 	    3861	    161306 ns/op	4875.40 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+BenchmarkFingerprintedAsset 	    4242	    105310 ns/op	7467.75 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+BenchmarkFingerprintedAsset 	    3784	     96526 ns/op	8147.34 MB/s	         0 delegations/op	   35968 B/op	      40 allocs/op
+PASS
+ok  	rayremote/cmd/server	4.544s

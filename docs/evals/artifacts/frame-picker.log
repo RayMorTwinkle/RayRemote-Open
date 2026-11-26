@@ -1,0 +1,54 @@
+platform Darwin arm64 24.3.0
+toolchain go version go1.24.3 darwin/arm64 v24.15.0 GOMAXPROCS=1 GO111MODULE=off GOTOOLCHAIN=local
+ref=backup1126 commit=0124b3cc76214c50515178ce57a5faf46a987794
+source=tools/framecheck/main.go sha256=62684a71c39d776ce6bc5c90f7fbcdec293ca663937d026990a26755df39c479
+source=web/js/picker.js sha256=dbdd5207b5dbee06563947339a3f4d8c1909762b637b751c6d5608c51325fc9f
+{"case": "empty", "expected": 0, "actual": 0, "stdout": "frames=0 key=0 delta=0 bytes=0\nOK: framing valid", "stderr": ""}
+{"case": "short-and-long-starts", "expected": 0, "actual": 0, "stdout": "frames=2 key=1 delta=1 bytes=35\nelapsed=0.0s fps=1547987.6 pts_gap_ms(min/max)=33/33\nOK: framing valid", "stderr": ""}
+{"case": "len-one-byte", "expected": 1, "actual": 0, "stdout": "frames=1 key=1 delta=0 bytes=18\nOK: framing valid", "stderr": ""}
+{"case": "len-three-bytes", "expected": 1, "actual": 0, "stdout": "frames=1 key=1 delta=0 bytes=18\nOK: framing valid", "stderr": ""}
+{"case": "body-missing", "expected": 1, "actual": 0, "stdout": "frames=1 key=1 delta=0 bytes=18\nOK: framing valid", "stderr": "frame 1: truncated (EOF)"}
+{"case": "pts-cut", "expected": 1, "actual": 0, "stdout": "frames=1 key=1 delta=0 bytes=18\nOK: framing valid", "stderr": "frame 1: truncated (unexpected EOF)"}
+{"case": "payload-cut", "expected": 1, "actual": 0, "stdout": "frames=1 key=1 delta=0 bytes=18\nOK: framing valid", "stderr": "frame 1: truncated (unexpected EOF)"}
+{"case": "length-below-header", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=1 bad_startcode=0", "stderr": "frame 1: bogus len 8 \u2014 stream desynced, aborting"}
+{"case": "length-over-limit", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=1 bad_startcode=0", "stderr": "frame 1: bogus len 67108865 \u2014 stream desynced, aborting"}
+{"case": "bad-start-code", "expected": 1, "actual": 1, "stdout": "frames=2 key=1 delta=1 bytes=35\nelapsed=0.0s fps=1262626.3 pts_gap_ms(min/max)=33/33\nCORRUPT: bad_len=0 bad_startcode=1", "stderr": ""}
+goos: darwin
+goarch: arm64
+cpu: Apple M1 Max
+BenchmarkFramecheck 	     100	   5478190 ns/op	 140.87 MB/s	  866911 B/op	     140 allocs/op
+BenchmarkFramecheck 	     100	   4015805 ns/op	 192.17 MB/s	  866911 B/op	     140 allocs/op
+BenchmarkFramecheck 	     399	   2763113 ns/op	 279.29 MB/s	  866911 B/op	     140 allocs/op
+BenchmarkFramecheck 	     280	   5475164 ns/op	 140.95 MB/s	  866911 B/op	     140 allocs/op
+BenchmarkFramecheck 	     100	   4873937 ns/op	 158.33 MB/s	  866911 B/op	     140 allocs/op
+PASS
+ok  	_/private/var/folders/m8/tgs61s_x64bf2rs9w1_q8w8w0000gn/T/tmpiatcba9t	6.381s
+{"windows":16,"metadataIdReads":136,"applied":16,"nsPerBatch":[30339,21122,20991,17284,16121,12275,15457,12518,15435,13790,15376,12357,14503,12306,14658],"medianNsPerBatch":15376}
+{"windows":128,"metadataIdReads":8256,"applied":128,"nsPerBatch":[635427,1897732,325118,3976035,221324,280039,272220,163900,247293,6727529,395382,3966044,1716810,2367836,425841],"medianNsPerBatch":425841}
+{"windows":512,"metadataIdReads":131328,"applied":512,"nsPerBatch":[21567009,19175706,26585447,23498668,19541279,31333305,36509366,13948035,10183926,20538510,19526378,17965046,27218484,14110270,21351556],"medianNsPerBatch":20538510}
+ref=refactor/1126 commit=ca9df096f024eb32b7a5292fdd3edde5bf17a573
+source=tools/framecheck/main.go sha256=039c7934d7a6f0fbdfc7660d85fd1ee2602829ca9a093781668915336cac2345
+source=web/js/picker.js sha256=34e78631bf025894fe9fb253ce1ecc79b9fdc77185701ab7c18861a1e308db90
+{"case": "empty", "expected": 0, "actual": 0, "stdout": "frames=0 key=0 delta=0 bytes=0\nOK: framing valid", "stderr": ""}
+{"case": "short-and-long-starts", "expected": 0, "actual": 0, "stdout": "frames=2 key=1 delta=1 bytes=35\nelapsed=0.0s fps=6872852.2 pts_gap_ms(min/max)=33/33\nOK: framing valid", "stderr": ""}
+{"case": "len-one-byte", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=0 bad_startcode=0 truncated=1", "stderr": "frame 1: truncated length prefix (unexpected EOF)"}
+{"case": "len-three-bytes", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=0 bad_startcode=0 truncated=1", "stderr": "frame 1: truncated length prefix (unexpected EOF)"}
+{"case": "body-missing", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=0 bad_startcode=0 truncated=1", "stderr": "frame 1: truncated (EOF)"}
+{"case": "pts-cut", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=0 bad_startcode=0 truncated=1", "stderr": "frame 1: truncated (unexpected EOF)"}
+{"case": "payload-cut", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=0 bad_startcode=0 truncated=1", "stderr": "frame 1: truncated (unexpected EOF)"}
+{"case": "length-below-header", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=1 bad_startcode=0 truncated=0", "stderr": "frame 1: bogus len 8 \u2014 stream desynced, aborting"}
+{"case": "length-over-limit", "expected": 1, "actual": 1, "stdout": "frames=1 key=1 delta=0 bytes=18\nCORRUPT: bad_len=1 bad_startcode=0 truncated=0", "stderr": "frame 1: bogus len 67108865 \u2014 stream desynced, aborting"}
+{"case": "bad-start-code", "expected": 1, "actual": 1, "stdout": "frames=2 key=1 delta=1 bytes=35\nelapsed=0.0s fps=5333333.3 pts_gap_ms(min/max)=33/33\nCORRUPT: bad_len=0 bad_startcode=1 truncated=0", "stderr": ""}
+goos: darwin
+goarch: arm64
+cpu: Apple M1 Max
+BenchmarkFramecheck 	    3378	    649477 ns/op	1188.20 MB/s	   33443 B/op	      15 allocs/op
+BenchmarkFramecheck 	    4311	    655586 ns/op	1177.13 MB/s	   33441 B/op	      15 allocs/op
+BenchmarkFramecheck 	    3867	    281441 ns/op	2742.00 MB/s	   33441 B/op	      15 allocs/op
+BenchmarkFramecheck 	    4101	    410699 ns/op	1879.02 MB/s	   33441 B/op	      15 allocs/op
+BenchmarkFramecheck 	    4080	    487811 ns/op	1581.99 MB/s	   33441 B/op	      15 allocs/op
+PASS
+ok  	_/private/var/folders/m8/tgs61s_x64bf2rs9w1_q8w8w0000gn/T/tmpxb6cgizj	10.481s
+{"windows":16,"metadataIdReads":16,"applied":16,"nsPerBatch":[77296,17602,22501,20488,18328,46053,22896,10475,12815,10527,12559,10785,12902,10626,12868],"medianNsPerBatch":12902}
+{"windows":128,"metadataIdReads":128,"applied":128,"nsPerBatch":[1609939,848656,6479040,97947,272980,1280621,1704411,1451288,2820253,2621615,1338415,3422335,535704,125048,520888],"medianNsPerBatch":1338415}
+{"windows":512,"metadataIdReads":512,"applied":512,"nsPerBatch":[766441,519811,612979,480809,5674285,2671793,4917161,5202477,3924389,440651,9073262,1051115,6922538,1771852,1933853],"medianNsPerBatch":1933853}
