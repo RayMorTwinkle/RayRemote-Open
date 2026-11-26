@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RayRemote Open · Session console</title><link rel="stylesheet" href="vendor/xterm.css"><link rel="stylesheet" href="style.css">
+<script defer src="vendor/xterm.js"></script><script defer src="workspace.js"></script><script defer src="session.js"></script></head>
+<body><header><a class="brand" href="/">RayRemote <span>Open</span></a><span id="role">Session console</span></header>
+<main><h1 id="title">Open a session</h1><p id="status" role="status">Use the host or viewer invitation printed in your terminal.</p>
+<section id="host" hidden><fieldset id="consent"><legend>Sharing permission</legend>
+<label for="mode">Window to share</label><select id="mode"><option value="workspace">Interactive whiteboard</option><option value="window">Choose an app window · view only</option></select>
+<label id="termOption" hidden><input type="checkbox" id="allowTerm"> Grant an interactive shell on this computer</label>
+<button id="approve" disabled>Approve viewer</button></fieldset><p id="hostHelp">You can end sharing at any time. Each new request needs your approval.</p></section>
+<section id="viewer" hidden><button id="request" disabled>Request a session</button></section>
+<button id="end" class="secondary" hidden>End session</button>
+<section id="boardPanel" hidden><h2 id="surfaceTitle">Host whiteboard</h2><canvas id="board" width="960" height="540" aria-label="Shared whiteboard"></canvas><p id="boardSummary" aria-live="polite"></p></section>
+<section id="screen" hidden><h2>Shared window</h2><video id="video" autoplay muted playsinline></video><p id="mediaStatus"></p><button id="inspect" hidden>Inspect native controls</button><img id="snapshot" hidden alt="Frozen native window. Select a supported control."><p id="actionStatus" role="status"></p>
+<form id="noteForm" hidden><label for="note">Whiteboard note</label><div class="row"><input id="note" maxlength="72" placeholder="Type a note"><button>Add note</button></div></form></section>
+<section id="terminalPanel" hidden><h2>Host terminal</h2><p id="terminalHint">The host granted this session access to a local shell.</p><div id="terminal"></div></section>
+<p id="error" role="alert"></p></main></body></html>
