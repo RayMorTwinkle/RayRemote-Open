@@ -1,62 +1,617 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="RayRemote 窗口级远程控制的交互示意、自托管入口和可复核的工程评测。">
-<title>RayRemote · 窗口级远程控制</title>
-<style>
-/* Palette derived from the console's tokens, inlined for standalone Pages. */
-:root{color-scheme:light;--bg:#f7f8f9;--surface:#fff;--soft:#eef0f2;--ink:#16191d;--dim:#505c63;--rule:#c8d0d8;--accent:#0a7251;--on:#fff;--display:"Songti SC","STSong",Georgia,serif;--sans:Inter,system-ui,"PingFang SC",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--well:#14251e;--pale:#dbecdc;--bright:#80e8ad;--grid:#365046}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0e1013;--surface:#181d21;--soft:#21282b;--ink:#e7eaee;--dim:#b0b9bc;--rule:#354046;--accent:#77dab0;--on:#10261c}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans)}a{color:var(--accent);text-underline-offset:4px}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.wrap{width:min(1190px,calc(100% - 80px));margin:auto}.nav{display:flex;align-items:center;gap:24px;min-height:70px;border-bottom:1px solid var(--rule)}.wordmark{display:inline-flex;align-items:center;gap:12px;margin-right:auto;color:var(--ink);font:700 21px var(--sans);letter-spacing:-1px;text-decoration:none}.brandwindow{width:23px;height:18px;border:2px solid var(--accent);border-top:5px solid var(--accent);border-radius:3px;transform:rotate(-7deg)}.nav a:not(.wordmark){color:var(--dim);font-size:14px;text-decoration:none}.quiet,.pick button{min-height:42px;border:1px solid var(--rule);border-radius:6px;background:var(--surface);color:var(--ink);padding:5px 13px}.hero{display:grid;grid-template-columns:.89fr 1.11fr;gap:clamp(24px,5vw,72px);padding:clamp(42px,7vw,88px) 0 52px;align-items:center}.label,.micro{font:12px/1.45 var(--mono);letter-spacing:.045em;color:var(--dim);margin:0}.hero h1{font:600 clamp(43px,5.3vw,80px)/1.14 var(--display);letter-spacing:-.06em;margin:18px 0 24px}.hero h1 em{color:var(--accent);font-style:normal}.lead{font-size:clamp(16px,1.45vw,19px);color:var(--dim);max-width:38em}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.action{display:inline-flex;align-items:center;min-height:44px;padding:8px 17px;border:1px solid var(--rule);border-radius:6px;text-decoration:none;color:var(--ink)}.primary{background:var(--accent);color:var(--on);border-color:var(--accent)}.sim{margin:0;border:1px solid var(--rule);border-radius:12px;overflow:hidden;min-width:0;background:var(--surface)}.desk{padding:20px;position:relative;height:300px;isolation:isolate;background-color:var(--well);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;color:var(--pale)}.desk-label,.scope{position:absolute;font:11px/1.3 var(--mono);letter-spacing:.06em}.desk-label{top:16px;left:18px}.scope{right:14px;bottom:12px;color:var(--bright)}.window{position:absolute;box-shadow:0 12px 26px #09110e52;transition:transform .2s,outline-color .2s}.window h3{display:flex;align-items:center;gap:8px;margin:0;font:500 12px var(--sans);padding:8px 12px;border-bottom:1px solid currentColor}.window h3:before{content:"";width:7px;height:7px;border:1px solid currentColor;border-radius:50%}.sheet{width:49%;left:6%;top:18%;background:#e8edda;color:#26332c;transform:rotate(-5deg);border:1px solid #cad7c9}.sheet .note{padding:20px 15px;font:italic 26px/1.2 Georgia,serif}.rules{margin:0 15px 16px;height:30px;background:repeating-linear-gradient(to bottom,transparent 0 8px,#b6c1ad 8px 9px)}.terminal{width:55%;bottom:15%;right:6%;background:#162c25;color:#d7e7df;transform:rotate(3deg);border:1px solid #829488}.terminal pre{font:12px/1.8 var(--mono);margin:0;padding:16px;white-space:pre-wrap}.window.selected{z-index:2;outline:2px solid var(--bright);outline-offset:4px;transform:rotate(0deg)}.pick{padding:13px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pick span{margin-right:auto;font-size:13px;color:var(--dim)}.pick button{font-size:13px;min-height:36px}.pick [aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
-section{border-top:1px solid var(--rule);padding:44px 0}h2{margin:8px 0 18px;font:600 clamp(28px,3.1vw,43px)/1.25 var(--display);letter-spacing:-.035em}h3{line-height:1.4}.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}.card,details{background:var(--surface);border:1px solid var(--rule);border-radius:8px}.card{padding:20px}.card h3{font:600 18px var(--sans);margin:0 0 10px}.card p,details p,.intro{color:var(--dim);margin:0}.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:start}.split p{max-width:43em}.stack{display:grid;gap:10px}details{padding:0 16px}summary{cursor:pointer;padding:13px 2px;font-weight:600;min-height:44px}details p{padding:0 0 16px}.metric{display:block;font:600 clamp(19px,2vw,29px)/1.4 var(--mono);letter-spacing:-.04em;margin-top:8px}.evidence details{padding:0 18px}.evidence summary{font-size:14px}.evidence details p{font-size:14px}.src{margin:16px 0 0;font-size:14px}.clip{display:block;width:100%;border-radius:8px;background:var(--well);aspect-ratio:16/9}.cmd{padding:16px 20px;background:var(--soft);border-radius:6px;font:15px/1.7 var(--mono);overflow:auto}footer{border-top:1px solid var(--rule);display:flex;gap:16px;align-items:center;justify-content:space-between;padding:24px 0 36px;font-size:13px;color:var(--dim)}.skip{position:absolute;left:-100vw}.skip:focus{left:12px;top:12px;background:var(--surface);padding:8px;z-index:10}
-@media(max-width:760px){.wrap{width:calc(100% - 38px)}.nav{gap:12px;min-height:60px}.nav .minor{display:none}.hero,.split{grid-template-columns:1fr;gap:26px}.hero{padding:38px 0 30px}.hero h1{margin:12px 0 16px}.desk{height:250px}.cols{grid-template-columns:1fr}.card{padding:16px}.pick{padding:10px}.nav a:not(.wordmark){font-size:13px}section{padding:30px 0}footer{flex-wrap:wrap}.hero .actions{margin-top:16px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-</style>
-</head>
-<body><a class="skip" href="#content">跳到正文</a><div class="wrap">
-<nav class="nav" aria-label="页面导航"><a class="wordmark" href="#content"><span class="brandwindow" aria-hidden="true"></span>RayRemote</a><a class="minor" href="#architecture">架构</a><a href="#evidence">评测</a><a href="#start">自托管</a><button class="quiet" id="theme" type="button" aria-pressed="false">深色</button></nav>
-<main id="content">
-<header class="hero"><div><p class="label">RayRemote / macOS · Windows</p><h1>选一个窗口，<br><em>桌面照常用。</em></h1><p class="lead">从浏览器看一扇窗口。原生客户端可把操作送到支持后台输入的应用，主机前的人可以继续在别处打字。</p><div class="actions"><a class="action primary" href="#demo">播放演示</a><a class="action" href="#start">运行本地会话</a></div></div>
-<figure class="sim" aria-label="切换选中的窗口，绿色轮廓标示共享范围"><div class="desk"><span class="desk-label">HOST / 主机桌面</span>
-<div class="window sheet" id="paper"><h3>发布笔记</h3><div class="note" lang="en">Release notes</div><div class="rules"></div></div><div class="window terminal selected" id="shell"><h3>构建日志</h3><pre>$ go test ./...
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="RayRemote 窗口级远程控制的交互示意、自托管入口和可复核的工程评测。" />
+    <title>RayRemote · 窗口级远程控制</title>
+    <style>
+      /* Palette derived from the console's tokens, inlined for standalone Pages. */
+      :root {
+        color-scheme: light;
+        --bg: #f7f8f9;
+        --surface: #fff;
+        --soft: #eef0f2;
+        --ink: #16191d;
+        --dim: #505c63;
+        --rule: #c8d0d8;
+        --accent: #0a7251;
+        --on: #fff;
+        --display: "Songti SC", "STSong", Georgia, serif;
+        --sans: Inter, system-ui, "PingFang SC", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        --well: #14251e;
+        --pale: #dbecdc;
+        --bright: #80e8ad;
+        --grid: #365046;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0e1013;
+        --surface: #181d21;
+        --soft: #21282b;
+        --ink: #e7eaee;
+        --dim: #b0b9bc;
+        --rule: #354046;
+        --accent: #77dab0;
+        --on: #10261c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 24px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.65 var(--sans);
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 4px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      video:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: min(1190px, calc(100% - 80px));
+        margin: auto;
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        min-height: 70px;
+        border-bottom: 1px solid var(--rule);
+      }
+      .wordmark {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-right: auto;
+        color: var(--ink);
+        font: 700 21px var(--sans);
+        letter-spacing: -1px;
+        text-decoration: none;
+      }
+      .brandwindow {
+        width: 23px;
+        height: 18px;
+        border: 2px solid var(--accent);
+        border-top: 5px solid var(--accent);
+        border-radius: 3px;
+        transform: rotate(-7deg);
+      }
+      .nav a:not(.wordmark) {
+        color: var(--dim);
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .quiet,
+      .pick button {
+        min-height: 42px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 5px 13px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 0.89fr 1.11fr;
+        gap: clamp(24px, 5vw, 72px);
+        padding: clamp(42px, 7vw, 88px) 0 52px;
+        align-items: center;
+      }
+      .label,
+      .micro {
+        font: 12px/1.45 var(--mono);
+        letter-spacing: 0.045em;
+        color: var(--dim);
+        margin: 0;
+      }
+      .hero h1 {
+        font: 600 clamp(43px, 5.3vw, 80px) / 1.14 var(--display);
+        letter-spacing: -0.06em;
+        margin: 18px 0 24px;
+      }
+      .hero h1 em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .lead {
+        font-size: clamp(16px, 1.45vw, 19px);
+        color: var(--dim);
+        max-width: 38em;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+      }
+      .action {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 17px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .primary {
+        background: var(--accent);
+        color: var(--on);
+        border-color: var(--accent);
+      }
+      .sim {
+        margin: 0;
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        overflow: hidden;
+        min-width: 0;
+        background: var(--surface);
+      }
+      .desk {
+        padding: 20px;
+        position: relative;
+        height: 300px;
+        isolation: isolate;
+        background-color: var(--well);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 32px 32px;
+        color: var(--pale);
+      }
+      .desk-label,
+      .scope {
+        position: absolute;
+        font: 11px/1.3 var(--mono);
+        letter-spacing: 0.06em;
+      }
+      .desk-label {
+        top: 16px;
+        left: 18px;
+      }
+      .scope {
+        right: 14px;
+        bottom: 12px;
+        color: var(--bright);
+      }
+      .window {
+        position: absolute;
+        box-shadow: 0 12px 26px #09110e52;
+        transition:
+          transform 0.2s,
+          outline-color 0.2s;
+      }
+      .window h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font: 500 12px var(--sans);
+        padding: 8px 12px;
+        border-bottom: 1px solid currentColor;
+      }
+      .window h3:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+      }
+      .sheet {
+        width: 49%;
+        left: 6%;
+        top: 18%;
+        background: #e8edda;
+        color: #26332c;
+        transform: rotate(-5deg);
+        border: 1px solid #cad7c9;
+      }
+      .sheet .note {
+        padding: 20px 15px;
+        font:
+          italic 26px/1.2 Georgia,
+          serif;
+      }
+      .rules {
+        margin: 0 15px 16px;
+        height: 30px;
+        background: repeating-linear-gradient(to bottom, transparent 0 8px, #b6c1ad 8px 9px);
+      }
+      .terminal {
+        width: 55%;
+        bottom: 15%;
+        right: 6%;
+        background: #162c25;
+        color: #d7e7df;
+        transform: rotate(3deg);
+        border: 1px solid #829488;
+      }
+      .terminal pre {
+        font: 12px/1.8 var(--mono);
+        margin: 0;
+        padding: 16px;
+        white-space: pre-wrap;
+      }
+      .window.selected {
+        z-index: 2;
+        outline: 2px solid var(--bright);
+        outline-offset: 4px;
+        transform: rotate(0deg);
+      }
+      .pick {
+        padding: 13px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .pick span {
+        margin-right: auto;
+        font-size: 13px;
+        color: var(--dim);
+      }
+      .pick button {
+        font-size: 13px;
+        min-height: 36px;
+      }
+      .pick [aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--on);
+        border-color: var(--accent);
+      }
+      section {
+        border-top: 1px solid var(--rule);
+        padding: 44px 0;
+      }
+      h2 {
+        margin: 8px 0 18px;
+        font: 600 clamp(28px, 3.1vw, 43px) / 1.25 var(--display);
+        letter-spacing: -0.035em;
+      }
+      h3 {
+        line-height: 1.4;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+      .card,
+      details {
+        background: var(--surface);
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+      }
+      .card {
+        padding: 20px;
+      }
+      .card h3 {
+        font: 600 18px var(--sans);
+        margin: 0 0 10px;
+      }
+      .card p,
+      details p,
+      .intro {
+        color: var(--dim);
+        margin: 0;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 40px;
+        align-items: start;
+      }
+      .split p {
+        max-width: 43em;
+      }
+      .stack {
+        display: grid;
+        gap: 10px;
+      }
+      details {
+        padding: 0 16px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 13px 2px;
+        font-weight: 600;
+        min-height: 44px;
+      }
+      details p {
+        padding: 0 0 16px;
+      }
+      .metric {
+        display: block;
+        font: 600 clamp(19px, 2vw, 29px) / 1.4 var(--mono);
+        letter-spacing: -0.04em;
+        margin-top: 8px;
+      }
+      .evidence details {
+        padding: 0 18px;
+      }
+      .evidence summary {
+        font-size: 14px;
+      }
+      .evidence details p {
+        font-size: 14px;
+      }
+      .src {
+        margin: 16px 0 0;
+        font-size: 14px;
+      }
+      .clip {
+        display: block;
+        width: 100%;
+        border-radius: 8px;
+        background: var(--well);
+        aspect-ratio: 16/9;
+      }
+      .cmd {
+        padding: 16px 20px;
+        background: var(--soft);
+        border-radius: 6px;
+        font: 15px/1.7 var(--mono);
+        overflow: auto;
+      }
+      footer {
+        border-top: 1px solid var(--rule);
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 0 36px;
+        font-size: 13px;
+        color: var(--dim);
+      }
+      .skip {
+        position: absolute;
+        left: -100vw;
+      }
+      .skip:focus {
+        left: 12px;
+        top: 12px;
+        background: var(--surface);
+        padding: 8px;
+        z-index: 10;
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          width: calc(100% - 38px);
+        }
+        .nav {
+          gap: 12px;
+          min-height: 60px;
+        }
+        .nav .minor {
+          display: none;
+        }
+        .hero,
+        .split {
+          grid-template-columns: 1fr;
+          gap: 26px;
+        }
+        .hero {
+          padding: 38px 0 30px;
+        }
+        .hero h1 {
+          margin: 12px 0 16px;
+        }
+        .desk {
+          height: 250px;
+        }
+        .cols {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 16px;
+        }
+        .pick {
+          padding: 10px;
+        }
+        .nav a:not(.wordmark) {
+          font-size: 13px;
+        }
+        section {
+          padding: 30px 0;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        .hero .actions {
+          margin-top: 16px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    ><a class="skip" href="#content">跳到正文</a
+    ><div class="wrap">
+      <nav class="nav" aria-label="页面导航"
+        ><a class="wordmark" href="#content"
+          ><span class="brandwindow" aria-hidden="true"></span>RayRemote</a
+        ><a class="minor" href="#architecture">架构</a><a href="#evidence">评测</a
+        ><a href="#start">自托管</a
+        ><button class="quiet" id="theme" type="button" aria-pressed="false">深色</button></nav
+      >
+      <main id="content">
+        <header class="hero"
+          ><div
+            ><p class="label">RayRemote / macOS · Windows</p><h1>选一个窗口，<br /><em>桌面照常用。</em></h1
+            ><p class="lead"
+              >从浏览器看一扇窗口。原生客户端可把操作送到支持后台输入的应用，主机前的人可以继续在别处打字。</p
+            ><div class="actions"
+              ><a class="action primary" href="#demo">播放演示</a
+              ><a class="action" href="#start">运行本地会话</a></div
+            ></div
+          >
+          <figure class="sim" aria-label="切换选中的窗口，绿色轮廓标示共享范围"
+            ><div class="desk"
+              ><span class="desk-label">HOST / 主机桌面</span>
+              <div class="window sheet" id="paper"
+                ><h3>发布笔记</h3><div class="note" lang="en">Release notes</div
+                ><div class="rules"></div></div
+              ><div class="window terminal selected" id="shell"
+                ><h3>构建日志</h3
+                ><pre>
+$ go test ./...
 ok  capture
-ok  session</pre></div><span class="scope" id="scope" aria-live="polite">选中 · 构建日志</span></div><figcaption class="pick"><span>切换共享窗口 · 示意</span><button data-window="paper" aria-pressed="false">发布笔记</button><button data-window="shell" aria-pressed="true">构建日志</button></figcaption></figure></header>
-<section id="architecture" class="split"><div><p class="micro">Architecture</p><h2>一扇窗口，两条连接</h2><p class="intro">生产版由浏览器、信令服务和主机上的 agent 协作。展开查看每条路径负责什么。</p></div><div class="stack">
-<details open><summary>WebSocket · 建立会话</summary><p>浏览器和 agent 先到信令服务会合。服务检查设备归属、分配控制权，再转发双方建立连接需要的描述。</p></details>
-<details><summary>WebRTC · 画面与交互</summary><p>macOS 用 ScreenCaptureKit 取窗，Windows 用 Windows Graphics Capture。原生 agent 发送 H.264，浏览器用 DataChannel 回传输入。直连失败时，配置过的 TURN 服务可以中继流量。</p></details>
-<details><summary>PTY / ConPTY · 终端会话</summary><p>私有版 agent 持有终端进程。一次信令断线无需结束命令；agent 进程退出后，进程内会话也会终止。</p></details></div></section>
-<section id="evidence" class="evidence"><p class="micro">Engineering measurements</p><h2>哪些改动可以复测？</h2><div class="cols">
-<details open><summary>缩略图逐批到达<span class="metric">131,328 → 512</span></summary><p>512 扇合成窗口，各收到一次预览。计数器记录元数据 ID 被读取的次数，两侧均写回了全部预览。</p></details>
-<details open><summary>截断帧被错误接受<span class="metric">5/5 → 0/5</span></summary><p>在长度、时间戳和载荷中间截断输入，读取检查工具的真实退出码。此项衡量帧诊断的误报成功数。</p></details>
-<details open><summary>静态 HTTP 响应分配<span class="metric">35,968 → 3,200</span></summary><p>单位 B/op。读取 768 KiB 的带版本号资源，接收端是内存 sink，取七轮中位数。端到端下载时间另测。</p></details></div>
-<p class="src"><a href="evals/results.md">对照条件、耗时和反例</a> · <a href="evals/artifacts/frame-picker.log">窗口与帧的逐次输出</a></p></section>
-<section id="demo" class="split"><div><p class="micro">Product walkthrough</p><h2>看一次窗口会话</h2><p class="intro">英文旁白与内嵌字幕。视频以模拟界面讲解选窗、焦点、传输和单独授权的终端。图中样例没有使用真实桌面内容。</p></div><video class="clip" controls playsinline preload="none" poster="media/preview.png" aria-label="RayRemote 产品原理演示，含英语旁白和字幕"><source src="media/promo.mp4" type="video/mp4"><a href="media/promo.mp4">下载 MP4</a></video></section>
-<section id="start" class="split"><div><p class="micro">RayRemote-Open</p><h2>开一个本地会话</h2><p class="intro">在公开版检出目录启动服务。分别打开终端打印的 Host 和 Viewer 邀请，主机批准后，用浏览器白板验证画面、指针和文字回传。</p></div><div><pre class="cmd">go run .</pre><p>完整原生版另有账号、设备管理和系统集成。公开版可选窗口和操作范围见其 README。仓库发布由维护者执行。</p><a href="https://github.com/RayMorTwinkle/RayRemote-Open">RayRemote-Open 仓库入口 ↗</a></div></section>
-</main><footer><span>RayMorTwinkle · RayRemote · 2026-11-26</span><a href="#content">返回页首</a></footer></div>
-<script>
-const root=document.documentElement;
-const themeButton=document.getElementById('theme');
-function setTheme(dark){
- root.dataset.theme=dark?'dark':'light';
- themeButton.textContent=dark?'浅色':'深色';
- themeButton.setAttribute('aria-pressed',String(dark));
-}
-let saved;
-try{saved=localStorage.getItem('rr-docs-theme')}catch{}
-setTheme(saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
-themeButton.addEventListener('click',()=>{
- setTheme(root.dataset.theme!=='dark');
- try{localStorage.setItem('rr-docs-theme',root.dataset.theme)}catch{}
-});
-for(const button of document.querySelectorAll('[data-window]')){
- button.addEventListener('click',()=>{
-  for(const choice of document.querySelectorAll('[data-window]')){
-   const selected=choice===button;
-   choice.setAttribute('aria-pressed',String(selected));
-   document.getElementById(choice.dataset.window).classList.toggle('selected',selected);
-  }
-  document.getElementById('scope').textContent='选中 · '+button.textContent;
- });
-}
-</script></body></html>
+ok  session</pre
+                ></div
+              ><span class="scope" id="scope" aria-live="polite">选中 · 构建日志</span></div
+            ><figcaption class="pick"
+              ><span>切换共享窗口 · 示意</span
+              ><button data-window="paper" aria-pressed="false">发布笔记</button
+              ><button data-window="shell" aria-pressed="true">构建日志</button></figcaption
+            ></figure
+          ></header
+        >
+        <section id="architecture" class="split"
+          ><div
+            ><p class="micro">Architecture</p><h2>一扇窗口，两条连接</h2
+            ><p class="intro"
+              >生产版由浏览器、信令服务和主机上的 agent 协作。展开查看每条路径负责什么。</p
+            ></div
+          ><div class="stack">
+            <details open
+              ><summary>WebSocket · 建立会话</summary
+              ><p
+                >浏览器和 agent
+                先到信令服务会合。服务检查设备归属、分配控制权，再转发双方建立连接需要的描述。</p
+              ></details
+            >
+            <details
+              ><summary>WebRTC · 画面与交互</summary
+              ><p
+                >macOS 用 ScreenCaptureKit 取窗，Windows 用 Windows Graphics Capture。原生 agent 发送
+                H.264，浏览器用 DataChannel 回传输入。直连失败时，配置过的 TURN 服务可以中继流量。</p
+              ></details
+            >
+            <details
+              ><summary>PTY / ConPTY · 终端会话</summary
+              ><p
+                >私有版 agent 持有终端进程。一次信令断线无需结束命令；agent
+                进程退出后，进程内会话也会终止。</p
+              ></details
+            ></div
+          ></section
+        >
+        <section id="evidence" class="evidence"
+          ><p class="micro">Engineering measurements</p><h2>哪些改动可以复测？</h2
+          ><div class="cols">
+            <details open
+              ><summary>缩略图逐批到达<span class="metric">131,328 → 512</span></summary
+              ><p
+                >512 扇合成窗口，各收到一次预览。计数器记录元数据 ID 被读取的次数，两侧均写回了全部预览。</p
+              ></details
+            >
+            <details open
+              ><summary>截断帧被错误接受<span class="metric">5/5 → 0/5</span></summary
+              ><p
+                >在长度、时间戳和载荷中间截断输入，读取检查工具的真实退出码。此项衡量帧诊断的误报成功数。</p
+              ></details
+            >
+            <details open
+              ><summary>静态 HTTP 响应分配<span class="metric">35,968 → 3,200</span></summary
+              ><p
+                >单位 B/op。读取 768 KiB 的带版本号资源，接收端是内存
+                sink，取七轮中位数。端到端下载时间另测。</p
+              ></details
+            ></div
+          >
+          <p class="src"
+            ><a href="evals/results.md">对照条件、耗时和反例</a> ·
+            <a href="evals/artifacts/frame-picker.log">窗口与帧的逐次输出</a></p
+          ></section
+        >
+        <section id="demo" class="split"
+          ><div
+            ><p class="micro">Product walkthrough</p><h2>看一次窗口会话</h2
+            ><p class="intro"
+              >英文旁白与内嵌字幕。视频以模拟界面讲解选窗、焦点、传输和单独授权的终端。图中样例没有使用真实桌面内容。</p
+            ></div
+          ><video
+            class="clip"
+            controls
+            playsinline
+            preload="none"
+            poster="media/preview.png"
+            aria-label="RayRemote 产品原理演示，含英语旁白和字幕"
+            ><source src="media/promo.mp4" type="video/mp4" /><a href="media/promo.mp4">下载 MP4</a></video
+          ></section
+        >
+        <section id="start" class="split"
+          ><div
+            ><p class="micro">RayRemote-Open</p><h2>开一个本地会话</h2
+            ><p class="intro"
+              >在公开版检出目录启动服务。分别打开终端打印的 Host 和 Viewer
+              邀请，主机批准后，用浏览器白板验证画面、指针和文字回传。</p
+            ></div
+          ><div>
+            <pre class="cmd">go run .</pre
+            ><p
+              >完整原生版另有账号、设备管理和系统集成。公开版可选窗口和操作范围见其
+              README。仓库发布由维护者执行。</p
+            ><a href="https://github.com/RayMorTwinkle/RayRemote-Open">RayRemote-Open 仓库入口 ↗</a></div
+          ></section
+        > </main
+      ><footer
+        ><span>RayMorTwinkle · RayRemote · 2026-11-26</span><a href="#content">返回页首</a></footer
+      ></div
+    >
+    <script>
+      const root = document.documentElement;
+      const themeButton = document.getElementById("theme");
+      function setTheme(dark) {
+        root.dataset.theme = dark ? "dark" : "light";
+        themeButton.textContent = dark ? "浅色" : "深色";
+        themeButton.setAttribute("aria-pressed", String(dark));
+      }
+      let saved;
+      try {
+        saved = localStorage.getItem("rr-docs-theme");
+      } catch {}
+      setTheme(saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+      themeButton.addEventListener("click", () => {
+        setTheme(root.dataset.theme !== "dark");
+        try {
+          localStorage.setItem("rr-docs-theme", root.dataset.theme);
+        } catch {}
+      });
+      for (const button of document.querySelectorAll("[data-window]")) {
+        button.addEventListener("click", () => {
+          for (const choice of document.querySelectorAll("[data-window]")) {
+            const selected = choice === button;
+            choice.setAttribute("aria-pressed", String(selected));
+            document.getElementById(choice.dataset.window).classList.toggle("selected", selected);
+          }
+          document.getElementById("scope").textContent = "选中 · " + button.textContent;
+        });
+      }
+    </script></body
+  ></html
+>
