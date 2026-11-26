@@ -15,16 +15,17 @@ The reference snapshot is `0124b3cc7621`. The working branch started at `6b9b304
 | 128 frames, allocations | 140 | 15 | allocs/op, same fixture |
 | Versioned 768 KiB response, memory sink | 35,968 | 3,200 | B/op, median of seven, one entire response |
 | Versioned 768 KiB response, HTTP/1 loopback | 40,909 | 8,264 | B/op, both sides, median of five |
-| Empty list request/response via real WebSockets | 5,704 | 5,704 | B/op, both directions through the actual signaling handler |
+| Empty list request/response via real WebSockets | 5,712 | 5,712 | B/op, both directions through the actual signaling handler |
 | Loopback transport recovery fixtures | 5 / 5 | 5 / 5 | Existing invariants, including delivery on a replacement channel |
 | Local SQLite pairing fixture | pass | pass | One-time token retrieval, duplicate claim and rebinding controls |
 
-**Timing and counterexamples.** The picker batch median at 16, 128 and 512 windows was respectively 0.0154 → 0.0129, 0.4258 → 1.3384 and 20.5385 → 1.9339 ms. The 128-window case took longer. Static HTTP/1 loopback time increased from 5.097 to 5.594 ms and allocations per request increased from 102 to 107 while total bytes allocated fell. The memory-sink median was 0.185 → 0.371 ms; the list-response round trip was 4.313 → 4.335 ms. These are samples on a shared machine, with synthetic data and sequential runs. They support conclusions about the measured operations. WAN latency, real desktop interaction time, encoding FPS and production tail latency need separate measurements.
+**Timing and counterexamples.** The picker batch median at 16, 128 and 512 windows was respectively 0.0154 → 0.0129, 0.4258 → 1.3384 and 20.5385 → 1.9339 ms. The 128-window case took longer. Static HTTP/1 loopback time increased from 5.097 to 5.594 ms and allocations per request increased from 102 to 107 while total bytes allocated fell. The memory-sink median was 0.185 → 0.371 ms; the list-response round trip was 0.174 → 0.171 ms. These are samples on a shared machine, with synthetic data and sequential runs. They support conclusions about the measured operations. WAN latency, real desktop interaction time, encoding FPS and production tail latency need separate measurements.
 
 The synthetic viewer runs in Node 24.15.0 with rendering stubbed out. The frame checker reads a warmed file with 8 large key access units and 120 smaller delta units. It runs as Go 1.24.3 with a single scheduler thread. The service probes run as Go 1.25.0 on Darwin/arm64, with a single benchmark CPU. The process outputs include the revisions, cases and raw samples.
 
 - [Frame-checker and picker samples](artifacts/frame-picker.log)
 - [HTTP contract, pairing and recovery · before](artifacts/http-before.log) · [after](artifacts/http-after.log)
-- [Real loopback signaling and HTTP · before](artifacts/signal-before.log) · [after](artifacts/signal-after.log)
+- [Real loopback signaling with a protocol-valid window_list reply · before](artifacts/list-before.log) · [after](artifacts/list-after.log)
+- [Initial loopback run, HTTP/1 asset samples · before](artifacts/loopback-initial-before.log) · [after](artifacts/loopback-initial-after.log). Only the BenchmarkLoopbackAsset rows from these files are used. Their early signaling fixture passed a generic echo; the list benchmark above reruns the documented reply on both revisions.
 
 The public copy contains the observations from these private-repository probes. Replaying the pinned native server requires access to those source revisions. The standalone repository can be tested independently.

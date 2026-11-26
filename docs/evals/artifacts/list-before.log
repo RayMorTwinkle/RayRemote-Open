@@ -1,0 +1,73 @@
+revision=0124b3cc76214c50515178ce57a5faf46a987794 fixture_sha256=SHA2-256(stdin)= 7310b8f84643ac65d7e214601074f6f1f96ae8d85952c22077fd0ebc41eeec26
+go version go1.25.0 darwin/arm64
+2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+goos: darwin
+goarch: arm64
+pkg: rayremote/cmd/server
+cpu: Apple M1 Max
+BenchmarkLoopbackListResponse 	2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+    1626	    173644 ns/op	    5712 B/op	      80 allocs/op
+BenchmarkLoopbackListResponse 	2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+    1920	    152363 ns/op	    5712 B/op	      80 allocs/op
+BenchmarkLoopbackListResponse 	2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:52 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:52 ws: viewer connected (device "")
+2026/11/26 17:43:52 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+    2048	    156078 ns/op	    5712 B/op	      80 allocs/op
+BenchmarkLoopbackListResponse 	2026/11/26 17:43:53 ws: viewer connected (device "")
+2026/11/26 17:43:53 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: viewer connected (device "")
+2026/11/26 17:43:53 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: viewer connected (device "")
+2026/11/26 17:43:53 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+    1708	    173535 ns/op	    5712 B/op	      80 allocs/op
+BenchmarkLoopbackListResponse 	2026/11/26 17:43:53 ws: viewer connected (device "")
+2026/11/26 17:43:53 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: viewer connected (device "")
+2026/11/26 17:43:53 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: viewer connected (device "")
+2026/11/26 17:43:53 ws: agent connected (device "")
+2026/11/26 17:43:53 ws: viewer disconnected (device ""): failed to get reader: failed to read frame header: EOF
+2026/11/26 17:43:53 ws: agent disconnected (device ""): failed to get reader: failed to read frame header: EOF
+    1843	    218319 ns/op	    5712 B/op	      80 allocs/op
+PASS
+ok  	rayremote/cmd/server	4.780s
