@@ -3,21 +3,24 @@ package main
 import (
 	"encoding/base64"
 	"encoding/json"
+	"net"
 	"strconv"
 	"sync"
+	"time"
 )
 
 type message struct {
-	Local    bool            `json:"local,omitempty"`
-	Stamp    string          `json:"stamp,omitempty"`
-	Label    string          `json:"label,omitempty"`
-	Point    *click          `json:"point,omitempty"`
-	Type     string          `json:"type"`
-	ID       string          `json:"id,omitempty"`
-	Mode     string          `json:"mode,omitempty"`
-	Terminal bool            `json:"terminal,omitempty"`
-	SDP      json.RawMessage `json:"sdp,omitempty"`
-	Data     string          `json:"data,omitempty"`
+	LocalRoutes []string        `json:"localRoutes,omitempty"`
+	Local       bool            `json:"local,omitempty"`
+	Stamp       string          `json:"stamp,omitempty"`
+	Label       string          `json:"label,omitempty"`
+	Point       *click          `json:"point,omitempty"`
+	Type        string          `json:"type"`
+	ID          string          `json:"id,omitempty"`
+	Mode        string          `json:"mode,omitempty"`
+	Terminal    bool            `json:"terminal,omitempty"`
+	SDP         json.RawMessage `json:"sdp,omitempty"`
+	Data        string          `json:"data,omitempty"`
 }
 type peer struct {
 	local  bool
@@ -114,6 +117,7 @@ func (r *room) leave(p *peer) {
 func (r *room) shutdown() {
 	r.mu.Lock()
 	t := r.term
+	n := r.native
 	r.term = nil
 	if r.host != nil {
 		r.host.cancel()
@@ -125,6 +129,12 @@ func (r *room) shutdown() {
 	r.mu.Unlock()
 	if t != nil {
 		t.close()
+	}
+	if n != nil {
+		select {
+		case <-n.done:
+		case <-time.After(3 * time.Second):
+		}
 	}
 }
 
@@ -169,6 +179,9 @@ func (r *room) handle(p *peer, m message) {
 			}
 		}
 		ack := message{Type: "approved", ID: r.id, Mode: m.Mode, Terminal: r.term != nil}
+		if r.host.local && r.viewer.local {
+			ack.LocalRoutes = localRoutes()
+		}
 		r.viewer.send(ack)
 		r.host.send(ack)
 	case "offer", "answer":
@@ -245,4 +258,28 @@ func (r *room) readTerminal(p *peer, id string, t *terminal) {
 			return
 		}
 	}
+}
+
+// Both authenticated sockets must originate on the same loopback listener.
+// Bypass mDNS lookups on this one host. Never export these addresses to a LAN
+// participant or gather point-to-point/tunnel interfaces.
+func localRoutes() []string {
+	routes := []string{"127.0.0.1"}
+	ifs, _ := net.Interfaces()
+	for _, i := range ifs {
+		if i.Flags&net.FlagUp == 0 || i.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 || i.Flags&net.FlagBroadcast == 0 {
+			continue
+		}
+		addrs, _ := i.Addrs()
+		for _, a := range addrs {
+			ip, _, err := net.ParseCIDR(a.String())
+			if err == nil && ip.To4() != nil && ip.IsGlobalUnicast() {
+				routes = append(routes, ip.String())
+			}
+			if len(routes) >= 8 {
+				return routes
+			}
+		}
+	}
+	return routes
 }

@@ -35,12 +35,13 @@ func capability() string {
 }
 
 type service struct {
-	room *room
-	keys map[string]string
+	heartbeatInterval time.Duration
+	room              *room
+	keys              map[string]string
 }
 
 func newService(terminal bool) *service {
-	return &service{&room{terminalEnabled: terminal}, map[string]string{"host": capability(), "viewer": capability()}}
+	return &service{heartbeatInterval: 20 * time.Second, room: &room{terminalEnabled: terminal}, keys: map[string]string{"host": capability(), "viewer": capability()}}
 }
 
 func (s *service) signal(w http.ResponseWriter, r *http.Request) {
@@ -68,23 +69,32 @@ func (s *service) signal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer s.room.leave(p)
+	// Ping waits for a pong. Keep it independent of the outbound writer:
+	// pausing signal delivery while waiting can strand an SDP answer.
 	go func() {
-		defer cancel()
-		// An idle, half-open socket otherwise keeps its role and any shell
-		// until TCP notices the peer has disappeared.
-		heartbeat := time.NewTicker(10 * time.Second)
+		heartbeat := time.NewTicker(s.heartbeatInterval)
 		defer heartbeat.Stop()
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-heartbeat.C:
-				deadline, done := context.WithTimeout(ctx, 5*time.Second)
+				deadline, done := context.WithTimeout(ctx, 30*time.Second)
 				err := conn.Ping(deadline)
 				done()
 				if err != nil {
+					cancel()
 					return
 				}
+			}
+		}
+	}()
+	go func() {
+		defer cancel()
+		for {
+			select {
+			case <-ctx.Done():
+				return
 			case m := <-p.out:
 				b, _ := json.Marshal(m)
 				timeout, done := context.WithTimeout(ctx, 5*time.Second)

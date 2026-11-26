@@ -1,0 +1,12 @@
+{
+  "video": "video/H264 · 32 decoded frames",
+  "hostWhiteboard": "1 pins · fixture note",
+  "reapproval": "Waiting for the host to join and approve.",
+  "terminalBeforeConsent": false,
+  "approvedShellSession": {
+    "status": "Connected · interactive whiteboard",
+    "video": "video/H264 · 20 decoded frames",
+    "terminalGranted": true,
+    "shellOutputVerified": true
+  }
+}

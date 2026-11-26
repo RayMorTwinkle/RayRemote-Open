@@ -36,6 +36,7 @@ type click struct {
 	Y     float64 `json:"y"`
 }
 type nativeSession struct {
+	done   chan struct{}
 	frame  message
 	cancel context.CancelFunc
 	clicks chan click
@@ -58,7 +59,7 @@ func (t *target) start(r *room, p *peer, id string) (*nativeSession, error) {
 		cancel()
 		return nil, err
 	}
-	n := &nativeSession{cancel: cancel, clicks: make(chan click, 2)}
+	n := &nativeSession{cancel: cancel, clicks: make(chan click, 2), done: make(chan struct{})}
 	go func() {
 		defer input.Close()
 		enc := json.NewEncoder(input)
@@ -79,6 +80,7 @@ func (t *target) start(r *room, p *peer, id string) (*nativeSession, error) {
 		}
 	}()
 	go func() {
+		defer close(n.done)
 		n.read(r, p, id, output)
 		cancel()
 		_ = cmd.Wait()

@@ -1,0 +1,16 @@
+=== RUN   TestAttendedRoomOverWebSocket
+--- PASS: TestAttendedRoomOverWebSocket (0.01s)
+=== RUN   TestRejectInvalidCapability
+--- PASS: TestRejectInvalidCapability (0.00s)
+=== RUN   TestIndependentRoleCapabilities
+--- PASS: TestIndependentRoleCapabilities (0.01s)
+=== RUN   TestLocalPTYThroughApprovedHost
+--- PASS: TestLocalPTYThroughApprovedHost (0.01s)
+=== RUN   TestOccupiedRoleMayRetry
+--- PASS: TestOccupiedRoleMayRetry (0.00s)
+=== RUN   TestNativeSnapshotAndStaleClick
+--- PASS: TestNativeSnapshotAndStaleClick (0.13s)
+=== RUN   TestPendingPongStillDeliversSignaling
+--- PASS: TestPendingPongStillDeliversSignaling (0.01s)
+PASS
+ok  	github.com/RayMorTwinkle/RayRemote-Open	1.519s

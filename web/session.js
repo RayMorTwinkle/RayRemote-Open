@@ -197,20 +197,22 @@
         });
         if (session === s) signal({type:kind,id:s.id,sdp:pc.localDescription});
     }
-    // Browsers may publish only mDNS host candidates. On two authenticated
-    // loopback connections, their advertised UDP ports also have a predictable
-    // same-machine route. Retain normal candidates for all other paths.
     async function remote(s, desc) {
-        await s.pc.setRemoteDescription(desc);
-        if (!s.local || session!==s) return;
-        let index=-1,mid="";
-        for (const line of desc.sdp.split(/\r?\n/)) {
-            if (line.startsWith("m=")) index++;
-            if (line.startsWith("a=mid:")) mid=line.slice(6);
-            if (!/^a=candidate:\S+ \d+ udp \d+ [a-z0-9.-]+\.local \d+ typ host/i.test(line)) continue;
-            const candidate=line.slice(2).replace(/\S+\.local /i,"127.0.0.1 ");
-            await s.pc.addIceCandidate({candidate,sdpMid:mid,sdpMLineIndex:index}).catch(()=>{});
-        }
+        if (!s.localRoutes?.length) return s.pc.setRemoteDescription(desc);
+        // On one machine a browser can advertise an mDNS name that its own
+        // resolver cannot resolve. Check addresses supplied by our local host
+        // for exactly these existing candidate ports. Inter-host SDP is intact.
+        const lines = desc.sdp.split(/\r?\n/).flatMap(line => {
+            const parts = line.split(" ");
+            if (!line.startsWith("a=candidate:") || parts[7] !== "host" || !parts[4]?.endsWith(".local")) return [line];
+            return s.localRoutes.map((address,index) => {
+                const fields = [...parts];
+                fields[0] += "r" + index;
+                fields[4] = address;
+                return fields.join(" ");
+            });
+        });
+        await s.pc.setRemoteDescription({type:desc.type,sdp:lines.join("\r\n")});
     }
     async function receive(m) {
         if (m.type === "ready") {
@@ -225,7 +227,7 @@
         if (m.type === "pending") {
             clear();
             error("");
-            session = {id:m.id,output:[],local:m.local};
+            session = {id:m.id,output:[]};
             $("end").hidden = false;
             $("approve").disabled = false;
             $("request").disabled = true;
@@ -238,6 +240,7 @@
         if (m.type === "error" || m.type === "terminal-error") { error(m.data); return; }
         if (m.type === "approved") {
             s.mode=m.mode;
+            s.localRoutes=m.localRoutes;
             s.hasTerminal=!!m.terminal;
             const pc=makePeer(s);
             status("Negotiating a direct connection…");

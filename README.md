@@ -58,7 +58,7 @@ flowchart LR
     S <-->|Explicit native window binding| W[OS window helper]
 ```
 
-Hosts and viewers authenticate separately. The room accepts one of each. Every forwarded action carries the current session generation. Static assets, including the terminal emulator, load from the local service. Native frames travel from the helper to the host browser. Each requested frozen native image also passes through the local service. The browser encodes the continuous video stream and prefers H.264 where supported. The viewer shows its negotiated codec and decoded-frame count.
+Hosts and viewers authenticate separately. The room accepts one of each. The server checks the session ID on control messages, and the browser ignores callbacks from replaced peer sessions. Static assets, including the terminal emulator, load from the local service. Native frames travel from the helper to the host browser. Each requested frozen native image also passes through the local service. The browser encodes the continuous video stream and prefers H.264 where supported. The viewer shows its negotiated codec and decoded-frame count.
 
 ## Evidence
 
